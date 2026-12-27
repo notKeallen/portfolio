@@ -1,0 +1,44 @@
+.experience {
+  background: var(--mist);
+}
+
+.job {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 14px 64px;
+  margin-top: 30px;
+  padding-top: 30px;
+  border-top: 1px solid var(--rule);
+}
+
+.experience h2 + .job {
+  margin-top: 44px;
+}
+
+.job h3 {
+  font-size: 1.5rem;
+}
+
+.role {
+  margin-top: 8px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dates {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.summary {
+  max-width: 40em;
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 900px) {
+  .job {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

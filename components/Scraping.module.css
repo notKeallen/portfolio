@@ -1,0 +1,200 @@
+.scraping {
+  padding-block: var(--part);
+}
+
+.grid {
+  display: grid;
+  grid-template-areas:
+    "text example"
+    "work example";
+  grid-template-columns: 1fr 1.08fr;
+  gap: 32px 72px;
+}
+
+.text {
+  grid-area: text;
+  align-self: end;
+}
+
+.text p {
+  max-width: 30em;
+  margin-top: 20px;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+.work {
+  grid-area: work;
+}
+
+/* A page on the left, a table on the right, and one line that reads the first and writes the second. */
+.sheet {
+  --head: 48px;
+  --line: 84px;
+  --pace: 0.7s;
+
+  grid-area: example;
+  position: relative;
+  align-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
+  gap: 32px;
+  overflow: hidden;
+}
+
+.page {
+  padding: 0 10px;
+  border-radius: 14px;
+  background: var(--mist);
+}
+
+.page p {
+  height: var(--head);
+  padding-inline: 6px;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: var(--head);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page li {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  gap: 0 14px;
+  align-content: center;
+  height: calc(var(--line) - 10px);
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--paper);
+  line-height: 1.3;
+}
+
+.page svg {
+  grid-row: 1 / 3;
+  width: 54px;
+  height: 54px;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--mist);
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.page b {
+  align-self: end;
+  font-weight: 600;
+}
+
+.page span {
+  color: var(--ink-soft);
+}
+
+.table {
+  align-self: start;
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  height: var(--head);
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+.table td {
+  height: var(--line);
+  padding: 0 0 10px;
+  border-top: 1px solid var(--rule);
+  line-height: 1.3;
+}
+
+.table :is(th, td):not(:first-child) {
+  padding-left: 14px;
+  text-align: right;
+}
+
+.scan {
+  position: absolute;
+  inset: 0;
+  border-bottom: 2.5px solid var(--coral);
+  background: linear-gradient(transparent 72%, rgb(255 111 89 / 0.18));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sheet[data-reading] .scan {
+  animation: read calc(var(--pace) * 4.8) linear;
+}
+
+.sheet[data-reading] .page li {
+  animation: found 0.9s calc(var(--pace) * (var(--row) + 0.85)) both;
+}
+
+.sheet[data-reading] tbody td {
+  animation: write 0.3s calc(var(--pace) * (var(--row) + 1)) both;
+}
+
+@keyframes read {
+  from {
+    opacity: 1;
+    transform: translateY(-100%);
+  }
+  96% {
+    opacity: 1;
+  }
+}
+
+@keyframes found {
+  45% {
+    box-shadow: 0 0 0 2.5px var(--coral);
+  }
+}
+
+@keyframes write {
+  from {
+    color: transparent;
+  }
+}
+
+@media (max-width: 1000px) {
+  .grid {
+    grid-template-areas: "text" "example" "work";
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .sheet {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+    gap: 16px;
+    font-size: 0.9375rem;
+  }
+
+  .page li {
+    grid-template-columns: 1fr;
+  }
+
+  .page svg {
+    display: none;
+  }
+
+  .table :is(th, td):not(:first-child) {
+    padding-left: 10px;
+  }
+}
+
+@media (max-width: 350px) {
+  .table :is(th, td):last-child {
+    display: none;
+  }
+}

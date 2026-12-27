@@ -1,0 +1,302 @@
+/*
+ * The screens stand in a ring around the viewer, like monitors on a trading desk.
+ * --away is how far a screen is from the front: 0 is the front, -1 the next one on the left.
+ */
+.carousel {
+  --shape: 1.73;
+  --width: clamp(480px, min(54vw, (100svh - 400px) * var(--shape)), 880px);
+  --radius: calc(var(--width) * 2.3);
+  --turn: 26deg;
+}
+
+.stage {
+  position: relative;
+  overflow-x: clip;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.ring {
+  position: relative;
+  z-index: 1;
+  height: calc(var(--width) / var(--shape));
+  perspective: var(--radius);
+}
+
+.screen {
+  --far: max(var(--away), var(--away) * -1);
+
+  position: absolute;
+  left: 50%;
+  width: var(--width);
+  height: 100%;
+  margin-left: calc(var(--width) / -2);
+  border-radius: 14px;
+  background: #0a0c0f;
+  box-shadow: 0 24px 48px -18px rgb(0 0 0 / 0.55);
+  opacity: clamp(0, (var(--half) - var(--far)) * 3, 1);
+  transform: translateZ(var(--radius)) rotateY(calc(var(--away) * var(--turn) * -1)) translateZ(calc(var(--radius) * -1));
+  will-change: transform;
+}
+
+/* The edge of the screen, and the shade that falls on it when it is not in front. */
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: inherit;
+  background: rgb(8 61 53 / calc(min(var(--far), 1) * 0.42));
+  pointer-events: none;
+}
+
+.screen a {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  cursor: inherit;
+}
+
+.screen[aria-hidden="false"] a {
+  cursor: zoom-in;
+}
+
+.stage:active .screen a {
+  cursor: grabbing;
+}
+
+.screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* The price line runs past together with the screens; the dot marks the one in front. */
+.line {
+  position: relative;
+  height: clamp(64px, 9svh, 92px);
+  margin-top: 26px;
+}
+
+.line svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.line .past,
+.line .ahead {
+  width: 50%;
+}
+
+.line .ahead {
+  left: 50%;
+}
+
+.area {
+  fill: var(--deep);
+}
+
+.past path,
+.ahead path {
+  fill: none;
+  stroke: var(--mint);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.ahead path {
+  stroke-dasharray: 7 7;
+  stroke-opacity: 0.6;
+}
+
+.now {
+  position: absolute;
+  top: calc((100 - var(--price)) * 1%);
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 0 6px rgb(156 240 211 / 0.22);
+}
+
+.floor {
+  margin-top: -1px;
+  padding-block: 14px clamp(48px, 6vw, 80px);
+  background: var(--deep);
+}
+
+.panel {
+  --name: 48px;
+
+  position: relative;
+  display: grid;
+}
+
+.turns {
+  position: absolute;
+  inset: 0 var(--gutter) auto;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--name);
+  pointer-events: none;
+}
+
+.turns button {
+  gap: 12px;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.arrow {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* All projects share one place, so the page keeps its height when the next one comes. */
+.project {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.project[data-front] {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project {
+    transition:
+      opacity 0.18s,
+      visibility 0.18s;
+  }
+
+  .project[data-front] {
+    transition-duration: 0.35s;
+    transition-delay: 0.08s;
+  }
+}
+
+.project h3 {
+  display: grid;
+  place-content: center;
+  min-height: var(--name);
+  font-size: clamp(1.625rem, 3vw, 2.375rem);
+  text-align: center;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 28px 72px;
+  margin-top: 26px;
+}
+
+.summary {
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+.stack {
+  margin-top: 12px;
+  color: var(--pale);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.code {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 16px;
+}
+
+.code span {
+  color: var(--pale);
+}
+
+.code a {
+  color: var(--mint);
+  font-weight: 600;
+}
+
+.points li {
+  padding-block: 11px;
+  border-top: 1px solid rgb(255 255 255 / 0.18);
+  line-height: 1.5;
+}
+
+.points li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.points li:last-child {
+  padding-bottom: 0;
+}
+
+.caption {
+  margin-top: 16px;
+  color: var(--pale);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .turns button {
+    width: 48px;
+    padding: 0;
+  }
+
+  .turns span {
+    display: none;
+  }
+
+  .project h3 {
+    margin-inline: 60px;
+  }
+}
+
+@media (max-width: 600px) {
+  .carousel {
+    --shape: 0.66;
+    --width: min(76vw, 320px);
+  }
+
+  .panel {
+    --name: 60px;
+  }
+
+  .code span {
+    flex-basis: 100%;
+  }
+}

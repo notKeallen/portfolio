@@ -1,0 +1,140 @@
+.casinos {
+  padding-block: var(--part);
+  background: var(--mist);
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 64px;
+  align-items: end;
+}
+
+.intro p {
+  max-width: 30em;
+  color: var(--ink-soft);
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+.machine {
+  container-type: inline-size;
+  margin-block: clamp(28px, 4vw, 44px) clamp(28px, 3.4vw, 40px);
+}
+
+/* A slot machine with one reel for each site. */
+.reels {
+  --row: 2.6em;
+  --window: calc(var(--row) * 1.72);
+  --frame: clamp(8px, 1.4cqi, 16px);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1cqi, 12px);
+  padding: var(--frame) clamp(14px, 3.2cqi, 38px) 0;
+  border-radius: clamp(14px, 2cqi, 22px);
+  background: var(--ink);
+  font-size: clamp(1.125rem, 4.3cqi, 3.25rem);
+}
+
+/* The marks of the winning line. */
+.reels::before,
+.reels::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--frame) + var(--window) / 2);
+  width: clamp(7px, 1.4cqi, 16px);
+  height: clamp(12px, 2.4cqi, 28px);
+  background: var(--coral);
+  transform: translateY(-50%);
+}
+
+.reels::before {
+  left: clamp(4px, 0.9cqi, 11px);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.reels::after {
+  right: clamp(4px, 0.9cqi, 11px);
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+
+.reels a {
+  display: block;
+  color: #fff;
+  text-decoration: none;
+}
+
+.reels a:focus-visible {
+  outline-color: var(--coral);
+}
+
+.window {
+  position: relative;
+  display: block;
+  height: var(--window);
+  overflow: hidden;
+  border-radius: clamp(6px, 0.8cqi, 10px);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* The reel is round: it turns away from the light at the top and at the bottom. */
+.window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgb(16 33 30 / 0.66),
+    rgb(16 33 30 / 0.22) 15%,
+    transparent 36%,
+    transparent 64%,
+    rgb(16 33 30 / 0.22) 85%,
+    rgb(16 33 30 / 0.66)
+  );
+}
+
+.strip {
+  position: absolute;
+  inset: calc(50% - var(--row) * 1.5) 0 auto;
+  display: grid;
+  grid-auto-rows: var(--row);
+}
+
+.strip span {
+  display: grid;
+  place-content: center;
+  font-stretch: 118%;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  line-height: 1.02;
+  text-align: center;
+}
+
+.address {
+  display: block;
+  padding-block: clamp(9px, 1.2cqi, 13px);
+  font-size: clamp(0.75rem, 1.5cqi, 1.0625rem);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: underline rgb(255 255 255 / 0.45) 1.5px;
+  text-underline-offset: 0.22em;
+}
+
+.reels a:hover .address {
+  text-decoration-color: currentColor;
+}
+
+@container (max-width: 340px) {
+  .address {
+    font-stretch: 78%;
+  }
+}
+
+@media (max-width: 900px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
